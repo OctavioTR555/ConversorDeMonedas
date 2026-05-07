@@ -1,11 +1,18 @@
 using ConversorDeMonedas.Forms;
 using System.Runtime.Intrinsics.X86;
+using System.Xml.Serialization;
 
 namespace ConversorDeMonedas
 {
     public partial class Frm_principal : Form
     {
-        
+        List<string> monedasSelect;
+
+        public Frm_principal(List<string> monedasSelect)
+        {
+            this.monedasSelect = monedasSelect;
+        }
+
         public Frm_principal()
         {
             InitializeComponent();
@@ -14,6 +21,7 @@ namespace ConversorDeMonedas
             cmbMoneda.Items.Add("CAD - Dolar canadiense");
             cmbMoneda.Items.Add("EUR - Euro");
             cmbMoneda.Items.Add("JPY - Yen japones");
+            
 
         }
         private void btnCalcular_Click(object sender, EventArgs e)
@@ -25,60 +33,142 @@ namespace ConversorDeMonedas
             }
 
             string monedaSeleccionada = cmbMoneda.SelectedItem.ToString();
-            Conversiones(float.Parse(txtMonto.Text));
+            //Conversiones(monedasSelect);
 
             frm_Conversiones nuevo = new frm_Conversiones(monedaSeleccionada);
-            nuevo.ShowDialog();
-        }
-        private void Conversiones(float moneda)
-        {
-            float usd = 0;
-            float mxn = 0;
-            float cad = 0;
-            float eur = 0;
-            float jpy = 0;
-            switch (this.cmbMoneda.SelectedItem)
+            gbConversiones.Controls.Clear();
+            posY = 40;
+
+            if (nuevo.ShowDialog() == DialogResult.OK)
             {
-                case "USD - Dolar estadounidense":
-                    usd = moneda;
-                    txtMonto.Text = usd.ToString();
-                    mxn = moneda * 17.38f;
-                    crear_lbl_txt("MXN - Peso",mxn.ToString());
-                    cad = moneda * 1.36f;
-                    crear_lbl_txt("CAD - Dolar", cad.ToString());
-                    eur = moneda * 0.86f;
-                    crear_lbl_txt("EUR - Euro", eur.ToString());
-                    jpy = moneda * 157.92f;
-                    crear_lbl_txt("JPY - Yen japones",jpy.ToString());
 
-                    break;
-                case "MXN - Peso mexicano":
+                monedasSelect = nuevo.MonedasSeleccionadas;
 
-                    break;
-                case "CAD - Dolar canadiense":
-
-                    break;
-                case "JPY - Yen japones":
-
-                    break;
+                gbConversiones.Controls.Clear();
+                posY = 40;
+            }
+            foreach (string moneda in monedasSelect)
+            {
+                gbConversiones.Controls.Add(Crear_lbl(moneda));
+                gbConversiones.Controls.Add(Crear_Txt(Conversion(monedaSeleccionada, moneda, txtMonto.Text).ToString("0.####"))); 
             }
         }
-        int posY = 142;
-        private void crear_lbl_txt(string nombre, string resultado)
+        
+        private
+        int posY = 40;
+        private Label Crear_lbl(string nombre)
         {
             Label lbl = new Label();
             lbl.Text = nombre;
             lbl.Location = new Point(20, posY);
             lbl.AutoSize = true;
-
+            return lbl;
+        }
+        private TextBox Crear_Txt(string resultado)
+        {
             TextBox txt = new TextBox();
-            txt.Text = resultado;
-            txt.Location = new Point(100, posY);
+            txt.Text = $"${resultado}";
+            txt.Location = new Point(220, posY);
             txt.Width = 120;
             txt.ReadOnly = true;
-            posY += 30;
-
+            posY += 50;
+            return txt;
         }
-        
+        private double Conversion(string monSelect, string moneda, string monto)
+        {
+            double usd, mxn, cad, eur, jpy;
+            double var = Convert.ToDouble(monto);
+            
+            if(monSelect == "USD - Dolar estadounidense")
+            {
+                if(moneda == "MXN - Peso mexicano")
+                {
+                    mxn = var * 17.38;
+                    return mxn;
+                }else if(moneda == "CAD - Dolar canadiense")
+                {
+                    cad = var * 1.36;
+                    return cad;
+                }else if(moneda == "EUR - Euro")
+                {
+                    eur = var * 0.86;
+                    return eur;
+                }else if(moneda == "JPY - Yen japones")
+                {
+                    jpy = var * 157.92;
+                    return jpy;
+                }
+            }else if(monSelect == "MXN - Peso mexicano")
+            {
+                switch (moneda)
+                {
+                    case "USD - Dolar estadounidense":
+                        usd = var * 0.06;
+                        return usd;
+                    case "CAD - Dolar canadiense":
+                        cad = var * 0.08;
+                        return cad;
+                    case "EUR - Euro":
+                        eur = var * 0.05;
+                        return eur;
+                    case "JPY - Yen japones":
+                        jpy = var * 9.09;
+                        return jpy;
+                }
+            }else if(monSelect == "CAD - Dolar canadiense")
+            {
+                switch (moneda)
+                {
+                    case "USD - Dolar estadounidense":
+                        usd = var * 0.73;
+                        return usd;
+                    case "MXN - Peso mexicano":
+                        mxn = var * 12.76;
+                        return mxn;
+                    case "EUR - Euro":
+                        eur = var * 0.63;
+                        return eur;
+                    case "JPY - Yen japones":
+                        jpy = var * 115.88;
+                        return jpy;
+                }
+            }else if(monSelect == "EUR - Euro")
+            {
+                switch (moneda)
+                {
+                    case "USD - Dolar estadounidense":
+                        usd = var * 1.17;
+                        return usd;
+                    case "MXN - Peso mexicano":
+                        mxn = var * 20.32;
+                        return mxn;
+                    case "CAD - Dolar canadiense":
+                        cad = var * 1.59;
+                        return cad;
+                    case "JPY - Yen japones":
+                        jpy = var * 184.66;
+                        return jpy;
+
+                }
+            }else if(monSelect == "JPY - Yen japones")
+            {
+                switch (moneda)
+                {
+                    case "USD - Dolar estadounidense":
+                        usd = var * 0.0063;
+                        return usd;
+                    case "MXN - Peso mexicano":
+                        mxn = var * 0.1101;
+                        return mxn;
+                    case "CAD - Dolar canadiense":
+                        cad = var * 0.0086;
+                        return cad;
+                    case "EUR - Euro":
+                        eur = var * 0.0054;
+                        return eur;
+                }
+            }
+            return 0;
+        }
     }
 }

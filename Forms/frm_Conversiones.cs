@@ -35,6 +35,8 @@ namespace ConversorDeMonedas.Forms
             MonedasSeleccionadas.Clear();
             foreach (object item in clbMonedas.CheckedItems)
                 MonedasSeleccionadas.Add(item.ToString());
+            Frm_principal principal = new Frm_principal(MonedasSeleccionadas);
+
 
             this.DialogResult = DialogResult.OK;
             this.Close();
@@ -44,7 +46,7 @@ namespace ConversorDeMonedas.Forms
             this.DialogResult = DialogResult.Cancel;
             this.Close();
         }
-
+        
 
     }
 }
