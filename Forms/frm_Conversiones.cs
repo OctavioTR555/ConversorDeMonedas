@@ -10,9 +10,41 @@ namespace ConversorDeMonedas.Forms
 {
     public partial class frm_Conversiones : Form
     {
-        public frm_Conversiones()
+        public List<string> MonedasSeleccionadas { get; private set; } = new List<string>();
+        public frm_Conversiones(string moneda)
         {
             InitializeComponent();
+            string[] todasLasMonedas = {
+                "USD - Dolar estadounidense",
+                "MXN - Peso mexicano",
+                "CAD - Dolar canadiense",
+                "EUR - Euro",
+                "JPY - Yen japones"
+            };
+                        
+            foreach (string m in todasLasMonedas)
+            {
+                if (m != moneda)
+                {
+                    clbMonedas.Items.Add(m);
+                }
+            }
         }
+        private void btnAceptar_Click(object sender, EventArgs e)
+        {
+            MonedasSeleccionadas.Clear();
+            foreach (object item in clbMonedas.CheckedItems)
+                MonedasSeleccionadas.Add(item.ToString());
+
+            this.DialogResult = DialogResult.OK;
+            this.Close();
+        }
+        private void btnCancelar_Click(Object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
+        }
+
+
     }
 }
