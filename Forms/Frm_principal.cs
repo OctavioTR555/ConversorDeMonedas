@@ -50,7 +50,7 @@ namespace ConversorDeMonedas
             foreach (string moneda in monedasSelect)
             {
                 gbConversiones.Controls.Add(Crear_lbl(moneda));
-                gbConversiones.Controls.Add(Crear_Txt(Conversion(monedaSeleccionada, moneda, txtMonto.Text).ToString("0.####"))); 
+                gbConversiones.Controls.Add(Crear_Txt(moneda,Conversion(monedaSeleccionada, moneda, txtMonto.Text).ToString("0.###"))); 
             }
         }
         
@@ -64,11 +64,28 @@ namespace ConversorDeMonedas
             lbl.AutoSize = true;
             return lbl;
         }
-        private TextBox Crear_Txt(string resultado)
+        private TextBox Crear_Txt(string moneda, string resultado)
         {
             TextBox txt = new TextBox();
-            txt.Text = $"${resultado}";
-            txt.Location = new Point(220, posY);
+            switch (moneda)
+            {
+                case "USD - Dolar estadounidense":
+                    txt.Text = $"$ {resultado}";
+                    break;
+                case "MXN - Peso mexicano":
+                    txt.Text = $"$ {resultado}";
+                    break;
+                case "CAD - Dolar canadiense":
+                    txt.Text = $"$ {resultado}";
+                    break;
+                case "EUR - Euro":
+                    txt.Text = $"€ {resultado}";
+                    break;
+                case "JPY - Yen japones":
+                    txt.Text = $"¥ {resultado}";
+                    break;
+            }
+            txt.Location = new Point(230, posY);
             txt.Width = 120;
             txt.ReadOnly = true;
             posY += 50;
